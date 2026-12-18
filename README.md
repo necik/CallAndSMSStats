@@ -51,7 +51,8 @@ completed calls also the duration.
   selected filter is remembered (even after a restart). The SIM filter selected
   on the main screen also applies here.
 - **Mobile data** chip: shows the period's mobile-data usage **broken down by
-  app** (device-wide, per UID, largest first) instead of the event list. Requires
+  app** (device-wide, per UID, largest first, each with its app icon) instead of
+  the event list. Requires
   "Usage access" (tap the hint to enable it). Not shown under "All".
 - **Names for SMS**: if the sender is a phone number stored in contacts, the
   name is shown; an alphanumeric sender ID (e.g. "Vodafone") and numbers not in
@@ -89,7 +90,7 @@ Both screens support:
 | `READ_CONTACTS` | names for SMS from the address book | no (number is shown without it) |
 | `READ_PHONE_STATE` | list SIM cards for the per-SIM filter | no (SIM row is hidden without it) |
 | `PACKAGE_USAGE_STATS` ("Usage access") | mobile data usage per period | no (data shows "—" without it) |
-| `QUERY_ALL_PACKAGES` | resolve app names in the per-app data breakdown | install-time (no prompt) |
+| `QUERY_ALL_PACKAGES` | resolve app names and icons in the per-app data breakdown | install-time (no prompt) |
 
 The app requests the runtime permissions on launch. `PACKAGE_USAGE_STATS` is a
 special access that cannot be granted by a normal dialog — it must be enabled
@@ -115,7 +116,8 @@ sending call and SMS data anywhere.
   destination yourself in the system share sheet (see [Data export](#data-export)).
 - The optional "Usage access" permission is broader than the rest (it can expose
   app-usage statistics), and `QUERY_ALL_PACKAGES` lets the app see the list of
-  installed apps (used only to label the per-app data breakdown). Since the app
+  installed apps (used only to show app names and icons in the per-app data
+  breakdown). Since the app
   has no internet, nothing read through them can leave the device either.
 
 ## Technical details
@@ -123,7 +125,7 @@ sending call and SMS data anywhere.
 - Package / applicationId: `cz.jirnec.callandsmsstats`
 - Language: Java 17
 - minSdk 29 (Android 10), targetSdk / compileSdk 35
-- Android Gradle Plugin 8.6.0, Gradle 8.7+ (tested with 8.14.5)
+- Android Gradle Plugin 8.6.0, Gradle 8.9 via the included Gradle wrapper
 - Edge-to-edge (Android 15+) handled via window insets
 - Default language **English**; Czech is shown on devices with a Czech locale
   (`values/` = EN, `values-cs/` = CS). Month names and formats follow the device
@@ -136,7 +138,8 @@ sending call and SMS data anywhere.
 
 ## Building without Android Studio (CLI / VSCode)
 
-You only need JDK 17 + Android SDK command-line tools + Gradle. Before building,
+You only need JDK 17 + Android SDK command-line tools; Gradle itself is
+downloaded by the included wrapper (`gradlew` / `gradlew.bat`). Before building,
 `java` (JDK 17) must be available and the Android SDK path must be set — either
 via the `ANDROID_HOME` environment variable or a `local.properties` file in the
 project root:
@@ -154,7 +157,7 @@ sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 Debug build and install onto a connected phone (USB debugging enabled):
 
 ```
-gradle assembleDebug
+./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
@@ -189,7 +192,7 @@ Generate the key (once) and build:
 keytool -genkeypair -v -keystore release.jks -alias callandsmsstats \
   -keyalg RSA -keysize 2048 -validity 10000
 
-gradle assembleRelease
+./gradlew assembleRelease
 ```
 
 Signed APK: `app/build/outputs/apk/release/app-release.apk`.
