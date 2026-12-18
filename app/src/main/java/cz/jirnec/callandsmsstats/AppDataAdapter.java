@@ -3,6 +3,7 @@ package cz.jirnec.callandsmsstats;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -33,6 +34,7 @@ public class AppDataAdapter extends RecyclerView.Adapter<AppDataAdapter.ViewHold
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         AppDataUsage item = items.get(position);
+        holder.icon.setImageDrawable(item.icon);
         holder.name.setText(item.label);
         holder.bytes.setText(PeriodStat.formatDataSize(item.bytes));
     }
@@ -43,11 +45,13 @@ public class AppDataAdapter extends RecyclerView.Adapter<AppDataAdapter.ViewHold
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
+        final ImageView icon;
         final TextView name;
         final TextView bytes;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
+            icon = itemView.findViewById(R.id.appIcon);
             name = itemView.findViewById(R.id.appName);
             bytes = itemView.findViewById(R.id.appBytes);
         }

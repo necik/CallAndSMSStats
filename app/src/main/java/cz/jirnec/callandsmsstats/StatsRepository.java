@@ -8,6 +8,7 @@ import android.app.usage.NetworkStatsManager;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.graphics.drawable.Drawable;
 import android.database.Cursor;
 import android.net.ConnectivityManager;
 import android.net.Uri;
@@ -166,10 +167,34 @@ public class StatsRepository {
             if (entry.getValue() <= 0) {
                 continue;
             }
-            result.add(new AppDataUsage(appLabelForUid(pm, entry.getKey()), entry.getValue()));
+            int uid = entry.getKey();
+            result.add(new AppDataUsage(appLabelForUid(pm, uid), entry.getValue(),
+                    appIconForUid(pm, uid)));
         }
         result.sort((a, b) -> Long.compare(b.bytes, a.bytes));
         return result;
+    }
+
+    /** Icon of the app behind the UID; the default app icon for UIDs without a package. */
+    private Drawable appIconForUid(PackageManager pm, int uid) {
+        String packageName = null;
+        if (uid == Process.SYSTEM_UID) {
+            packageName = "android";
+        } else if (uid != NetworkStats.Bucket.UID_REMOVED
+                && uid != NetworkStats.Bucket.UID_TETHERING) {
+            String[] packages = pm.getPackagesForUid(uid);
+            if (packages != null && packages.length > 0) {
+                packageName = packages[0];
+            }
+        }
+        if (packageName != null) {
+            try {
+                return pm.getApplicationIcon(packageName);
+            } catch (PackageManager.NameNotFoundException ignored) {
+                // Fall through to the default icon.
+            }
+        }
+        return pm.getDefaultActivityIcon();
     }
 
     private String appLabelForUid(PackageManager pm, int uid) {
