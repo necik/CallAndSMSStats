@@ -1,0 +1,8 @@
+# Unix start script must use LF
+/gradlew text eol=lf
+
+# Windows script files must use CRLF
+*.bat text eol=crlf
+
+# Binary files must be left untouched
+*.jar binary
